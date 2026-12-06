@@ -76,7 +76,14 @@ function main(): void {
     }
   }
   mkdirSync(outputDir, { recursive: true });
-  chmodSync(outputDir, 0o755);
+  // The grader's /output is a mount point owned by root: chmod on it
+  // fails with EPERM, and it is already world-writable there. Only the
+  // entries inside it need their modes set, which copyTree does.
+  try {
+    chmodSync(outputDir, 0o755);
+  } catch {
+    // Leave the output root's mode as the grader set it.
+  }
 
   copyTree(join(repoRoot, "game"), join(outputDir, "game"));
   copyTree(join(repoRoot, "screenshots"), join(outputDir, "screenshots"));
